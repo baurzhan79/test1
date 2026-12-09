@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b1a">
+  <title>Привет!</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; overflow: hidden; color: #f7f4ff; background: radial-gradient(ellipse at 18% 18%, #33215d 0, transparent 38%), radial-gradient(ellipse at 82% 78%, #123e59 0, transparent 40%), linear-gradient(135deg, #080a17 0%, #101329 48%, #090c18 100%); }
+    main { width: min(900px, 100%); padding: 32px 24px; text-align: center; position: relative; z-index: 1; }
+    h1 { margin: 0 auto 38px; max-width: 850px; font-size: clamp(2.4rem, 7vw, 5.4rem); line-height: 1.12; letter-spacing: -.045em; font-weight: 750; opacity: 0; transform: translateY(24px); animation: rise-in 1.15s cubic-bezier(.2,.75,.25,1) .15s forwards; text-shadow: 0 0 18px #c9a7ff66, 0 0 48px #8f6cff40; }
+    button { border: 1px solid #ffffff36; border-radius: 999px; padding: 15px 28px; color: white; font: 650 1rem/1.2 inherit; font-size: 1rem; letter-spacing: .01em; cursor: pointer; background: linear-gradient(110deg, #8157ed, #4b70e8); box-shadow: 0 8px 30px #654deb55; transition: transform .2s ease, box-shadow .2s ease, filter .2s ease; opacity: 0; animation: rise-in .8s ease .7s forwards; }
+    button:hover { transform: translateY(-2px); filter: brightness(1.12); box-shadow: 0 12px 38px #765cf080; }
+    button:active { transform: translateY(0) scale(.98); }
+    button:focus-visible { outline: 3px solid #d6c6ff; outline-offset: 4px; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+    @keyframes rise-in { to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Привет! Это мой первый файл, который собрал ИИ-агент</h1>
+    <button id="confettiButton" type="button">Нажми меня</button>
+  </main>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <script>
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    let pieces = [];
+    let frame = 0;
+    function resize() {
+      const scale = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(innerWidth * scale);
+      canvas.height = Math.floor(innerHeight * scale);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    }
+    addEventListener('resize', resize);
+    resize();
+    function burst() {
+      const colors = ['#ffd166', '#ef476f', '#8b6cff', '#06d6a0', '#55c7ff', '#fff0a6'];
+      const originX = innerWidth / 2;
+      const originY = innerHeight * .48;
+      for (let i = 0; i < 150; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 3 + Math.random() * 8;
+        pieces.push({ x: originX, y: originY, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 2, size: 4 + Math.random() * 6, color: colors[Math.floor(Math.random() * colors.length)], rotation: Math.random() * 6.28, spin: (Math.random() - .5) * .24, life: 1 });
+      }
+      if (!frame) animate();
+    }
+    function animate() {
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      pieces = pieces.filter(p => p.life > 0);
+      for (const p of pieces) {
+        p.x += p.vx; p.y += p.vy; p.vy += .12; p.vx *= .995;
+        p.rotation += p.spin; p.life -= .008;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rotation); ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * .65); ctx.restore();
+      }
+      if (pieces.length) frame = requestAnimationFrame(animate);
+      else { frame = 0; ctx.clearRect(0, 0, innerWidth, innerHeight); }
+    }
+    document.getElementById('confettiButton').addEventListener('click', burst);
+  </script>
+</body>
+</html>
+
